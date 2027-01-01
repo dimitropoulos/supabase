@@ -51,7 +51,8 @@ jobs:
       # doesn't hide lint errors.
       - parallel:
           - name: Run TypeScript type check
-            run: pnpm run typecheck
+            # The .tsbuildinfo files would only help a next run on the same machine
+            run: pnpm run typecheck -- --incremental false
             env:
               GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
