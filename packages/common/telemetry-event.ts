@@ -48,6 +48,11 @@ export function buildTelemetryEventRequest(
 
   const platform = getTelemetryPlatform()
   const liveSessionId = posthogClient.refreshSessionId()
+  // `TelemetryEvent` has hundreds of members, and spreading `event.properties` would spread each one.
+  const {
+    properties,
+    groups,
+  }: { action: string; properties?: object; groups?: EventBody['groups'] } = event
   const body: EventBody = {
     ...getSharedTelemetryData(pathname),
     ...(liveSessionId && { session_id: liveSessionId }),
@@ -55,11 +60,11 @@ export function buildTelemetryEventRequest(
     custom_properties: {
       ...featureFlagProperties,
       ...sharedProperties,
-      ...('properties' in event ? event.properties : {}),
+      ...properties,
       ...(platform && { platform }),
     },
     ...(event.action.startsWith('explorer_') && { page_title: 'Explorer' }),
-    ...withoutUnknownGroups('groups' in event ? { ...event.groups } : {}),
+    ...withoutUnknownGroups({ ...groups }),
   }
 
   return {

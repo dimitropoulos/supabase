@@ -1,12 +1,6 @@
 import { fgaRequirements, type FgaGuardedEndpoint } from 'api-types'
-import type { FetchOptions, FetchResponse } from 'openapi-fetch'
-import type {
-  FilterKeys,
-  HttpMethod,
-  MediaType,
-  PathsWithMethod,
-  RequiredKeysOf,
-} from 'openapi-typescript-helpers'
+import type { FetchOptions, FetchResponse, ParseAs } from 'openapi-fetch'
+import type { FilterKeys, HttpMethod, MediaType, PathsWithMethod } from 'openapi-typescript-helpers'
 
 import {
   fgaRefinements,
@@ -16,9 +10,9 @@ import {
 } from '@/lib/fga-refinements'
 import type { EndpointKey, Grant, VariantOf } from '@/lib/grants'
 
-type InitParam<Init> = undefined extends Init
-  ? [(Init & { [key: string]: unknown })?]
-  : [Init & { [key: string]: unknown }]
+// `parseAs` is here so that its value is inferred as a literal. It decides what `data` is.
+type AnyInit = { parseAs?: ParseAs; [key: string]: unknown }
+type InitParam<Init> = undefined extends Init ? [(Init & AnyInit)?] : [Init & AnyInit]
 
 declare const unguardedBrand: unique symbol
 
@@ -91,7 +85,19 @@ type CheckedUrl<Path, K extends string, Init> = [GrantProblem<K, GrantOf<Init>>]
   ? Path
   : Path & GrantError<GrantProblem<K, GrantOf<Init>>>
 
-type MaybeOptional<T> = RequiredKeysOf<T> extends never ? T | undefined : T
+// `{} extends T` instead of `RequiredKeysOf<T>`, which makes a `Pick` for every key of every endpoint.
+type MaybeOptional<T> = {} extends T ? T | undefined : T
+
+/**
+ * Whether `Path` is every path there is. That's what the compiler falls back to when it can't
+ * infer `Path`, such as for a wrong path or in a mock. Working out the types of all endpoints at
+ * once is very slow and nobody can use the result, so the types below skip it.
+ */
+type IsAnyPath<Paths extends {}, M extends HttpMethod, Path> = [PathsWithMethod<Paths, M>] extends [
+  Path,
+]
+  ? true
+  : false
 
 // Grants are checked only on `url` (via `CheckedUrl`). Checking them on `init` too means inferring
 // `Init` through conditional and `Omit` types at every call site, which roughly doubled type
@@ -102,16 +108,24 @@ export type GuardedClientMethod<
   Media extends MediaType = MediaType,
 > = <
   Path extends PathsWithMethod<Paths, M>,
-  Init extends MaybeOptional<
-    OmitOwned<
-      FetchOptions<FilterKeys<Paths[Path], M>>,
-      OwnedQueryKeys<EndpointKey<M, Path & string>>
-    > & { grant?: unknown }
-  >,
+  Init extends (IsAnyPath<Paths, M, Path> extends true
+    ? unknown
+    : MaybeOptional<
+        OmitOwned<
+          FetchOptions<FilterKeys<Paths[Path], M>>,
+          OwnedQueryKeys<EndpointKey<M, Path & string>>
+        > & { grant?: unknown }
+      >),
 >(
-  url: CheckedUrl<Path, EndpointKey<M, NoInfer<Path> & string>, NoInfer<Init>>,
+  url: IsAnyPath<Paths, M, NoInfer<Path>> extends true
+    ? Path
+    : CheckedUrl<Path, EndpointKey<M, NoInfer<Path> & string>, NoInfer<Init>>,
   ...init: InitParam<Init>
-) => Promise<FetchResponse<FilterKeys<Paths[Path], M>, Init, Media>>
+) => Promise<
+  IsAnyPath<Paths, M, Path> extends true
+    ? any
+    : FetchResponse<FilterKeys<Paths[Path], M>, Init, Media>
+>
 
 type AnyRefinement = FgaRefinement<FgaGuardedEndpoint>
 type FetchInit = Record<string, unknown> & RefinableInit

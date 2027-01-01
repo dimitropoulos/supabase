@@ -1,7 +1,7 @@
 'use client'
 
 import { ChevronDown } from 'lucide-react'
-import type { ElementType, MouseEvent } from 'react'
+import type { ComponentType, MouseEvent } from 'react'
 import { cn, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from 'ui'
 
 export interface MobileNavTab {
@@ -17,7 +17,7 @@ export interface MobileNavTabsProps {
   onTabSelect: (label: string) => void
   // shows in the dropdown trigger while no tab is selected
   placeholder?: string
-  linkAs?: ElementType
+  linkAs?: 'a' | ComponentType<any>
   className?: string
 }
 

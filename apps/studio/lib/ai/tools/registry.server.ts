@@ -57,10 +57,12 @@ export const TOOL_FACTORIES = {
 
 /** Builds the contract tools that exist in the request's environment and whose requirements it meets. */
 export function buildLocalTools(ctx: ToolContext, request: ToolRequest): ToolSet {
+  // Calling a union of all factories is slow to check, and `ToolSet` doesn't keep their types anyway.
+  const factories: Record<ContractToolName, (ctx: ToolContext) => ToolSet[string]> = TOOL_FACTORIES
   const tools: ToolSet = {}
   for (const name of Object.keys(TOOL_FACTORIES) as ContractToolName[]) {
     if (!isToolAvailable(TOOL_CONTRACTS[name].availability, request)) continue
-    tools[name] = TOOL_FACTORIES[name](ctx)
+    tools[name] = factories[name](ctx)
   }
   return tools
 }
