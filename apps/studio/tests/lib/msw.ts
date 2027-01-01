@@ -61,15 +61,18 @@ export const addAPIMock = <P extends Endpoints | `${Endpoints}?${string}`, M ext
   method,
   path,
   response,
-}: SuccessResponse<TrimQueryParams<P>, M> extends never
-  ? // Endpoints with no documented JSON response body — resolver is optional, used
-    // when the test needs to assert on the request or override the status.
-    { method: M; path: P; response?: HttpResponseResolver }
-  : {
-      method: M
-      path: P
-      response: SuccessResponse<TrimQueryParams<P>, M> | TypedResolver<TrimQueryParams<P>, M>
-    }) => {
+}: [Endpoints] extends [P]
+  ? // `P` is every path there is when it can't be inferred (yet). Skip working out all responses.
+    { method: M; path: P; response?: unknown }
+  : SuccessResponse<TrimQueryParams<P>, M> extends never
+    ? // Endpoints with no documented JSON response body — resolver is optional, used
+      // when the test needs to assert on the request or override the status.
+      { method: M; path: P; response?: HttpResponseResolver }
+    : {
+        method: M
+        path: P
+        response: SuccessResponse<TrimQueryParams<P>, M> | TypedResolver<TrimQueryParams<P>, M>
+      }) => {
   const fullPath = `${API_URL}${path}`
   if (!process.env.CI) {
     console.log('[MSW] Adding mock:', method.toUpperCase(), fullPath)

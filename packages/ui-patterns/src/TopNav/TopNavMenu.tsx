@@ -1,6 +1,6 @@
 'use client'
 
-import type { ComponentProps, ElementType, ReactNode } from 'react'
+import type { ComponentProps, ComponentType, ReactNode } from 'react'
 import {
   cn,
   NavigationMenu,
@@ -23,7 +23,7 @@ export interface TopNavMenuItemProps extends Omit<ComponentProps<'button'>, 'chi
 }
 
 export interface TopNavMenuLinkProps extends ComponentProps<'a'> {
-  linkAs?: ElementType
+  linkAs?: 'a' | ComponentType<any>
 }
 
 export interface TopNavMenuPanelProps extends ComponentProps<'div'> {

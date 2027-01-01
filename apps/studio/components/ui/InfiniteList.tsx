@@ -13,7 +13,6 @@ import {
   useEffect,
   useMemo,
   useRef,
-  type ComponentProps,
   type PropsWithChildren,
 } from 'react'
 import { cn, Skeleton } from 'ui'
@@ -136,7 +135,8 @@ export const InfiniteListScrollWrapper = <Item, Wrapper extends ElementType = 'd
     }
   }, [virtualItems, items.length, hasNextPage, isLoadingNextPage, onLoadNextPage])
 
-  const WrapperToRender: Wrapper = Component ?? ('div' as Wrapper)
+  // Not typed as `Wrapper`: as a JSX tag, that combines the props of all HTML elements there are.
+  const WrapperToRender = (Component ?? 'div') as ComponentType<ComponentPropsWithRef<Wrapper>>
   const wrapperProps = {
     ref: (node: ExtractScrollElementFromRefComponent<Wrapper> | null) => {
       scrollRef.current = node
@@ -152,14 +152,9 @@ export const InfiniteListScrollWrapper = <Item, Wrapper extends ElementType = 'd
   )
 }
 
-type ComponentWithStylePropConstraint<Component extends ElementType> =
-  ComponentProps<Component> extends { style?: CSSProperties }
-    ? {}
-    : { ERROR_SIZER_COMPONENT_MUST_TAKE_STYLE_PROP: never }
-
 type InfiniteListSizerProps = {
-  Component?: ElementType
-} & ComponentWithStylePropConstraint<ElementType>
+  Component?: 'div' | 'ul' | 'ol' | ComponentType<PropsWithChildren<{ style?: CSSProperties }>>
+}
 
 export const InfiniteListSizer = ({
   children,

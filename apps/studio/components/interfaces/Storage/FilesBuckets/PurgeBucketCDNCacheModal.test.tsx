@@ -140,7 +140,6 @@ describe('PurgeBucketCDNCacheModal', () => {
       // @ts-expect-error
       path: '/enabled-features-overrides',
       response: {
-        // @ts-expect-error
         billingAll: true,
       },
     })

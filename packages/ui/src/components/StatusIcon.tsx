@@ -12,7 +12,7 @@ export const StatusIcon = forwardRef<
     variant: 'success' | 'warning' | 'destructive' | 'default'
   } & StatusIconProps
 >(({ variant = 'default', ...props }, ref) => {
-  let Icon: React.ElementType | undefined
+  let Icon: React.ComponentType<any> | undefined
   if (variant === 'warning') {
     Icon = WarningIcon
   } else if (variant === 'destructive') {

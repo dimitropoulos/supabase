@@ -65,7 +65,7 @@ const CardButton = ({
 }: PropsWithChildren<CardButtonProps & ContainerProps>) => {
   const isLink = url || linkHref || props.onClick
 
-  let Container: React.ElementType = 'div'
+  let Container: 'a' | 'button' | 'div' | React.ComponentType<any> = 'div'
   let containerProps: ContainerProps = {}
 
   const ContainerComponentOverride =

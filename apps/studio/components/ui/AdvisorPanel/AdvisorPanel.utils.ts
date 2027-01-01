@@ -1,6 +1,5 @@
 import dayjs from 'dayjs'
-import { ActivityIcon, GaugeIcon, InboxIcon, ShieldIcon } from 'lucide-react'
-import type { ElementType } from 'react'
+import { ActivityIcon, GaugeIcon, InboxIcon, ShieldIcon, type LucideIcon } from 'lucide-react'
 
 import type { AdvisorItem, AdvisorLintItem, AdvisorNotificationItem } from './AdvisorPanel.types'
 import { lintInfoMap } from '@/components/interfaces/Linter/Linter.utils'
@@ -170,7 +169,7 @@ export const getAdvisorItemSecondaryText = (
   return undefined
 }
 
-export const advisorCategoryIcons: Record<AdvisorCategory, ElementType> = {
+export const advisorCategoryIcons: Record<AdvisorCategory, LucideIcon> = {
   security: ShieldIcon,
   performance: GaugeIcon,
   health: ActivityIcon,
